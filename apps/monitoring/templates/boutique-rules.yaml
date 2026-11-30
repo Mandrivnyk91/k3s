@@ -1,0 +1,20 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: boutique-golden-signals
+  namespace: {{ .Release.Namespace }}
+  labels: {release: {{ .Release.Name }}}
+spec:
+  groups:
+    - name: boutique.rules
+      rules:
+        - record: service:requests:rate5m
+          expr: sum by (service) (rate(traces_spanmetrics_calls_total{span_kind="SPAN_KIND_SERVER"}[5m]))
+        - record: service:errors:ratio5m
+          expr: |
+            sum by (service) (rate(traces_spanmetrics_calls_total{span_kind="SPAN_KIND_SERVER",status_code="STATUS_CODE_ERROR"}[5m]))
+            / sum by (service) (rate(traces_spanmetrics_calls_total{span_kind="SPAN_KIND_SERVER"}[5m]))
+        - record: service:latency_p95:5m
+          expr: histogram_quantile(0.95, sum by (service, le) (rate(traces_spanmetrics_latency_bucket{span_kind="SPAN_KIND_SERVER"}[5m])))
+        - record: edge:latency_p95:5m
+          expr: histogram_quantile(0.95, sum by (le) (rate(envoy_cluster_upstream_rq_time_bucket{envoy_cluster_name="argocd/cilium-gateway-shared-gateway/dev_frontend_80"}[5m])))
