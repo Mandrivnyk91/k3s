@@ -7,7 +7,7 @@ kube-prometheus-stack:
   grafana:
     enabled: true
     serviceMonitor:
-      enabled: false
+      enabled: true
     sidecar:
       dashboards:
         enabled: true
@@ -39,8 +39,9 @@ kube-prometheus-stack:
 
 loki:
   enabled: true
-  serviceMonitor:
-    enabled: false
+  monitoring:
+    serviceMonitor:
+      enabled: true
   loki:
     auth_enabled: false
     commonConfig:
@@ -91,9 +92,9 @@ loki:
     replicas: 0
     
 tempo:
-  enabled: true
+  enabled: true  
   serviceMonitor:
-    enabled: false
+    enabled: true
   tempo:
     metricsGenerator:
       enabled: true
@@ -109,7 +110,7 @@ tempo:
 alloy:
   enabled: true
   serviceMonitor:
-    enabled: false
+    enabled: true
   alloy:
     mounts:
       varlog: true
