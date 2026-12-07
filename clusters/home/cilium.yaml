@@ -38,6 +38,9 @@ spec:
       namespace: kube-system
       jsonPointers: [/data]
   syncPolicy:
+    automated:
+      prune: false
+      selfHeal: false
     syncOptions:
       - ServerSideApply=true
       - RespectIgnoreDifferences=true
