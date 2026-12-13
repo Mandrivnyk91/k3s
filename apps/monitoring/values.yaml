@@ -205,3 +205,22 @@ alloy:
       - name: otlp-grpc
         port: 4317
         targetPort: 4317
+
+prometheus-adapter:
+  prometheus:
+    url: http://monitoring-kube-prometheus-prometheus.monitoring
+    port: 9090
+
+  rules:
+    default: false
+    external:
+      - seriesQuery: 'envoy_cluster_upstream_rq_total{envoy_cluster_name="argocd/cilium-gateway-shared-gateway/dev_frontend_80"}'
+        resources:
+          namespaced: false
+        name:
+          matches: "^envoy_cluster_upstream_rq_total$"
+          as: "frontend_rps"
+        metricsQuery: |
+          sum(rate(envoy_cluster_upstream_rq_total{
+            envoy_cluster_name="argocd/cilium-gateway-shared-gateway/dev_frontend_80"
+          }[2m]))
