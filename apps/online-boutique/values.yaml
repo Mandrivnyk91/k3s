@@ -9,10 +9,9 @@ globalEnv:
 
 resources:
   requests:
-    cpu: 200m
-    memory: 220Mi
+    cpu: 50m
+    memory: 70Mi
   limits:
-    cpu: 300m
     memory: 450Mi
 
 services:
@@ -70,7 +69,7 @@ services:
           port: 9555
 
   cartservice:
-    isCritical: false
+    isCritical: true
     component: backend
     image: us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/cartservice
     tag: v0.10.6

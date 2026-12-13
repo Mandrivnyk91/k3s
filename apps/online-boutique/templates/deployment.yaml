@@ -36,6 +36,7 @@ spec:
         labelSelector:
           matchLabels:
             app.kubernetes.io/name: {{ $serviceName }}
+      priorityClassName: business-critical
       {{- end }}
       serviceAccountName: {{ $serviceName }}
       securityContext:
