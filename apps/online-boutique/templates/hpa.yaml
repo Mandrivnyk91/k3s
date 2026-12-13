@@ -8,16 +8,16 @@ spec:
     apiVersion: apps/v1
     kind: Deployment
     name: frontend
-  minReplicas: 2
+  minReplicas: 3
   maxReplicas: 9
   metrics:
     - type: External
-        external:
+      external:
         metric:
-            name: frontend_rps
+          name: frontend_rps
         target:
-            type: AverageValue
-            averageValue: "2"
+          type: AverageValue
+          averageValue: "2"
   behavior:
     scaleUp:
       stabilizationWindowSeconds: 0
