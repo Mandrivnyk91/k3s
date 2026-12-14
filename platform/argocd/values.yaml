@@ -1,3 +1,80 @@
 configs:
   params:
     server.insecure: true
+  cm:
+    helm.valuesFileSchemes: "http,https,secrets"
+
+repoServer:
+  env:
+    - name: HELM_PLUGINS
+      value: /custom-tools/helm-plugins
+
+    - name: HELM_SECRETS_SOPS_PATH
+      value: /custom-tools/sops
+
+    - name: HELM_SECRETS_BACKEND
+      value: sops
+
+    - name: HELM_SECRETS_ALLOWED_BACKENDS
+      value: sops
+
+    - name: SOPS_AGE_KEY_FILE
+      value: /sops-age/keys.txt
+
+    - name: HELM_SECRETS_DECRYPT_SECRETS_IN_TMP_DIR
+      value: "true"
+
+    - name: HELM_SECRETS_VALUES_ALLOW_SYMLINKS
+      value: "false"
+
+    - name: HELM_SECRETS_VALUES_ALLOW_ABSOLUTE_PATH
+      value: "false"
+
+    - name: HELM_SECRETS_VALUES_ALLOW_PATH_TRAVERSAL
+      value: "false"
+
+  volumes:
+    - name: custom-tools
+      emptyDir: {}
+
+    - name: sops-age-key
+      secret:
+        secretName: sops-age-key
+
+  volumeMounts:
+    - name: custom-tools
+      mountPath: /custom-tools
+      readOnly: true
+
+    - name: sops-age-key
+      mountPath: /sops-age
+      readOnly: true
+
+  initContainers:
+    - name: install-helm-secrets
+      image: alpine:3.22
+      command: ["/bin/sh", "-ec"]
+      env:
+        - name: SOPS_VERSION
+          value: "3.13.3"
+        - name: HELM_SECRETS_VERSION
+          value: "4.7.11"
+      args:
+        - |
+          mkdir -p /custom-tools/helm-plugins
+
+          wget -O /custom-tools/sops \
+            "https://github.com/getsops/sops/releases/download/v${SOPS_VERSION}/sops-v${SOPS_VERSION}.linux.amd64"
+
+          chmod +x /custom-tools/sops
+
+          for plugin in secrets secrets-getter; do
+            wget -O "/tmp/${plugin}.tgz" \
+              "https://github.com/jkroepke/helm-secrets/releases/download/v${HELM_SECRETS_VERSION}/${plugin}-${HELM_SECRETS_VERSION}.tgz"
+
+            tar -xzf "/tmp/${plugin}.tgz" \
+              -C /custom-tools/helm-plugins
+          done
+      volumeMounts:
+        - name: custom-tools
+          mountPath: /custom-tools
