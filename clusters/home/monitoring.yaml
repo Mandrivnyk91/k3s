@@ -10,7 +10,9 @@ spec:
     targetRevision: main
     path: apps/monitoring
     helm:
-      valueFiles: [values.yaml]
+      valueFiles: 
+      - values.yaml
+      - secrets://secrets.yaml
   destination:
     server: https://kubernetes.default.svc
     namespace: monitoring
