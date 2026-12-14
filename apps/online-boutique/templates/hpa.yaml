@@ -17,7 +17,7 @@ spec:
           name: frontend_rps
         target:
           type: AverageValue
-          averageValue: "2"
+          averageValue: "4"
   behavior:
     scaleUp:
       stabilizationWindowSeconds: 0
