@@ -16,3 +16,15 @@ envoy:
     enabled: true
     serviceMonitor:
       enabled: true
+
+hubble:
+  enabled: true
+  tls:
+    enabled: true
+    auto:
+      enabled: true
+      method: cronJob
+  relay:
+    enabled: true
+  ui:
+    enabled: true
